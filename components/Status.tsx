@@ -2,9 +2,9 @@ import type { RunStatus } from "@/lib/api";
 
 const ICON: Record<RunStatus, string> = { Succeeded: "✓", Warning: "!", Failed: "✕", Skipped: "–" };
 
-export function StatusChip({ status }: { status: RunStatus | "Running" | "Never run" }) {
-  const cls = status === "Running" ? "running" : status === "Never run" ? "never" : status.toLowerCase();
-  const icon = status === "Running" ? "●" : status === "Never run" ? "○" : ICON[status];
+export function StatusChip({ status }: { status: RunStatus | "Running" | "Never run" | "Interrupted" }) {
+  const cls = status === "Running" ? "running" : status === "Never run" ? "never" : status === "Interrupted" ? "warning" : status.toLowerCase();
+  const icon = status === "Running" ? "●" : status === "Never run" ? "○" : status === "Interrupted" ? "⏹" : ICON[status];
   return (
     <span className={`chip chip-${cls}`}>
       <span aria-hidden="true">{icon}</span> {status}

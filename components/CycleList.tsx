@@ -7,7 +7,10 @@ export function CycleList({ cycles }: { cycles: Cycle[] }) {
   if (cycles.length === 0) return <p className="muted">No cycles recorded yet.</p>;
   return (
     <ol className="cycles">
-      {cycles.map((c) => (
+      {cycles.map((c) => {
+        // The API closes a cycle cut off by a restart and notes it here (JobScheduler.InterruptedNote)
+        const interrupted = c.emailError?.startsWith("Interrupted") ?? false;
+        return (
         <li key={c.id} className="cycle">
           <details open={c.runs.some((r) => r.status === "Failed")}>
             <summary>
@@ -17,19 +20,25 @@ export function CycleList({ cycles }: { cycles: Cycle[] }) {
               <span className="cycle-chips">
                 {c.completedAt === null ? (
                   <StatusChip status="Running" />
-                ) : c.runs.length === 0 ? (
-                  <span className="muted small">nothing was due</span>
                 ) : (
-                  c.runs.map((r) => (
-                    <span key={r.id} className="cycle-run" title={`${r.jobName}: ${r.status}`}>
-                      <StatusChip status={r.status} />
-                      <span className="small">{r.jobName}</span>
-                    </span>
-                  ))
+                  <>
+                    {c.runs.length === 0 && !interrupted && <span className="muted small">nothing was due</span>}
+                    {c.runs.map((r) => (
+                      <span key={r.id} className="cycle-run" title={`${r.jobName}: ${r.status}`}>
+                        <StatusChip status={r.status} />
+                        <span className="small">{r.jobName}</span>
+                      </span>
+                    ))}
+                    {interrupted && (
+                      <span className="cycle-run" title="The API restarted before this cycle finished; unfinished jobs run again in the next cycle">
+                        <StatusChip status="Interrupted" />
+                      </span>
+                    )}
+                  </>
                 )}
               </span>
               <span className="muted small cycle-email">
-                {c.runs.length === 0 ? "" : c.emailSent ? "✉ emailed" : c.emailError ? "✉ not sent" : ""}
+                {c.runs.length === 0 || interrupted ? "" : c.emailSent ? "✉ emailed" : c.emailError ? "✉ not sent" : ""}
               </span>
             </summary>
             <div className="cycle-body">
@@ -50,7 +59,8 @@ export function CycleList({ cycles }: { cycles: Cycle[] }) {
             </div>
           </details>
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }
