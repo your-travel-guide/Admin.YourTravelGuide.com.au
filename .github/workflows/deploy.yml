@@ -56,7 +56,7 @@ jobs:
           az webapp config appsettings set \
             --name "$APP_NAME" \
             --resource-group "$RESOURCE_GROUP" \
-            --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false API_BASE_URL="$API_BASE_URL" \
+            --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false API_BASE_URL="$API_BASE_URL" NODE_OPTIONS="--max-old-space-size=192 --max-semi-space-size=8" MALLOC_ARENA_MAX=2 \
             --output none
 
       - name: Deploy to Azure Web App

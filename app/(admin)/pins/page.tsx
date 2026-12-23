@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { api, type HotelLookup, type Pin } from "@/lib/api";
 import { currentSite } from "@/lib/site";
 import { SiteTag } from "@/components/SiteTag";
@@ -31,6 +32,11 @@ export default async function PinsPage({ searchParams }: { searchParams: Promise
           <p className="muted">
             Pinned hotels go to the top of their area under Recommended and get a badge on {site.domain}. Lower sort order shows first.
             Changes show on the site straight away once the site&apos;s refresh link is set up (each save says if it worked).
+          </p>
+          <p className="small">
+            <Link href="/pins/suggestions" className="link">
+              See suggested Family and Couples picks →
+            </Link>
           </p>
         </div>
         <SiteTag site={site} />

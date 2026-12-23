@@ -117,6 +117,24 @@ export async function addPin(_: ActionState, fd: FormData): Promise<ActionState>
   });
 }
 
+export async function dismissPinSuggestion(_: ActionState, fd: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    await api("/api/admin/pins/suggestions/dismiss", {
+      method: "POST",
+      body: JSON.stringify({ siteId: num(fd, "siteId"), hotelId: num(fd, "hotelId"), category: str(fd, "category") }),
+    });
+    return `${str(fd, "hotelName")} won't be suggested again.`;
+  });
+}
+
+export async function restorePinSuggestion(_: ActionState, fd: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const q = new URLSearchParams({ siteId: str(fd, "siteId"), hotelId: str(fd, "hotelId"), category: str(fd, "category") });
+    await api(`/api/admin/pins/suggestions/dismiss?${q}`, { method: "DELETE" });
+    return `${str(fd, "hotelName")} will be suggested again.`;
+  });
+}
+
 export async function updatePin(_: ActionState, fd: FormData): Promise<ActionState> {
   return attempt(async () => {
     const r = await api<PinChange>(`/api/admin/pins/${num(fd, "id")}`, {
@@ -348,6 +366,22 @@ export async function setWorkItemStatus(_: ActionState, fd: FormData): Promise<A
     await api(`/api/admin/work-items/${num(fd, "id")}`, { method: "PUT", body: JSON.stringify({ status }) });
     return status === "done" ? "Marked done." : status === "dismissed" ? "Dismissed." : status === "in-progress" ? "Started." : "Reopened.";
   });
+}
+
+// ── Event review ─────────────────────────────────────────────────────────────
+
+export async function approveEventChange(_: ActionState, fd: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const r = await api<{ message: string } & ContentChange>(`/api/admin/content/event-review/${num(fd, "id")}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ startDate: str(fd, "startDate") || null, endDate: str(fd, "endDate") || null }),
+    });
+    return `${r.message}${contentOnSite(r)}`;
+  });
+}
+
+export async function rejectEventChange(_: ActionState, fd: FormData): Promise<ActionState> {
+  return attempt(async () => (await api<{ message: string }>(`/api/admin/content/event-review/${num(fd, "id")}/reject`, { method: "POST" })).message);
 }
 
 export async function deleteWorkItem(_: ActionState, fd: FormData): Promise<ActionState> {

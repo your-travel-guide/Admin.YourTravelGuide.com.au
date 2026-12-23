@@ -8,11 +8,12 @@ import { SiteSwitcher } from "./SiteSwitcher";
 type Me = { user: AdminUser; environment: string; machine: string };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const [me, { sites, site }, counts] = await Promise.all([
+  const [me, { sites, site }, counts, events] = await Promise.all([
     api<Me>("/api/admin/auth/me"),
     currentSite(),
     // The badge is a nicety: don't break every page if the work items table isn't there yet (sql/024)
     api<WorkItemCounts>("/api/admin/work-items/counts").catch(() => null),
+    api<{ pending: number }>("/api/admin/content/event-review/count").catch(() => null),
   ]);
   const isProd = me.environment === "PROD";
 
@@ -33,7 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <SiteSwitcher sites={sites} current={site.siteId} />
           </Suspense>
         )}
-        <Nav openItems={counts ? counts.open + counts.inProgress : 0} />
+        <Nav openItems={counts ? counts.open + counts.inProgress : 0} pendingEvents={events?.pending ?? 0} />
         <div className="sidebar-foot">
           <div className="who">
             <b>{me.user.displayName}</b>

@@ -209,6 +209,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #a5f0fc; border-c
 .pin-buttons { display: flex; gap: 6px; justify-content: flex-end; }
 .row-flags { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
 .row-flags .flag { margin-left: 0; }
+.suggest-reasons { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.suggest-reason { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #ecfdf3; color: #067647; }
+.suggest-score { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; }
+.review-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.review-row { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, auto); gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.review-row:first-child { border-top: 0; }
+.review-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.review-site { font-weight: 700; color: var(--brand); }
+.review-details { white-space: pre-line; }
+@media (max-width: 900px) { .review-row { grid-template-columns: 1fr; } }
 
 /* ── Tables ────────────────────────────────────────────── */
 .table { width: 100%; border-collapse: collapse; }

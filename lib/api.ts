@@ -167,6 +167,25 @@ export type Pin = {
   updatedAt: string;
 };
 
+/** A property the API thinks could be a Family or Couples pick (GET /api/admin/pins/suggestions). */
+export type PinSuggestion = {
+  hotelId: number;
+  hotelName: string;
+  city: string | null;
+  type: string | null;
+  starRating: number | null;
+  rooms: number | null;
+  reviews: number | null;
+  ratingAverage: number | null;
+  photo: string | null;
+  score: number;
+  reasons: string[];
+  suggestedNote: string;
+  /** Other categories the hotel is already pinned in on this site. */
+  pinnedAs: string[];
+  dismissedAt: string | null;
+};
+
 export type HotelLookup = {
   hotelId: number;
   hotelName: string;
